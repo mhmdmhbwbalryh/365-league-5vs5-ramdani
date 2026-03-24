@@ -17,11 +17,15 @@
         body { font-family: 'Cairo', sans-serif; background-color: var(--royal-purple); margin: 0; color: white; overflow-x: hidden; transition: background 0.5s; }
         header { background: linear-gradient(180deg, var(--darker-purple) 0%, var(--royal-purple) 100%); padding: 25px 0; text-align: center; border-bottom: 3px solid var(--gold-app); box-shadow: 0 4px 15px rgba(0,0,0,0.5); position: relative; }
         .logo { font-size: 28px; font-weight: 900; color: var(--gold-app); text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+        
+        /* Language Switcher Style */
+        .lang-switcher { display: flex; justify-content: flex-end; padding: 10px 20px; gap: 10px; background: var(--darker-purple); }
+        
         .nav-strip { background: rgba(0, 0, 0, 0.3); display: flex; justify-content: space-around; align-items: center; padding: 12px; margin-bottom: 10px; border-bottom: 1px solid rgba(212,175,55,0.2); }
-        .btn-nav { background: var(--gold-app); color: var(--darker-purple); border: none; padding: 8px 18px; cursor: pointer; border-radius: 20px; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .btn-nav { background: var(--gold-app); color: var(--darker-purple); border: none; padding: 8px 18px; cursor: pointer; border-radius: 20px; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 8px rgba(0,0,0,0.3); font-family: 'Cairo', sans-serif; }
         .btn-nav:active { transform: scale(0.9); }
         .container { max-width: 600px; margin: 0 auto; padding: 0 12px; }
-        .section-title { font-size: 18px; font-weight: 700; margin: 25px 0 15px; color: var(--gold-app); border-right: 4px solid var(--gold-app); padding-right: 12px; }
+        .section-title { font-size: 18px; font-weight: 700; margin: 25px 0 15px; color: var(--gold-app); border-inline-start: 4px solid var(--gold-app); padding-inline-start: 12px; }
         
         .table-wrapper, .match-card { 
             background: var(--ramadan-green); 
@@ -36,7 +40,7 @@
         table { width: 100%; border-collapse: collapse; font-size: 11px; color: white; table-layout: fixed; }
         th { background: linear-gradient(180deg, var(--deep-purple) 0%, var(--darker-purple) 100%); color: var(--gold-app); padding: 12px 2px; font-weight: 700; border-bottom: 2px solid var(--gold-app); }
         td { padding: 12px 2px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 700; }
-        .col-name { width: 25%; text-align: right !important; padding-right: 8px !important; color: var(--gold-app); font-size: 11px; }
+        .col-name { width: 25%; text-align: start !important; padding-inline-start: 8px !important; color: var(--gold-app); font-size: 11px; }
         
         .match-card { cursor: pointer; transition: transform 0.2s, background 0.2s; }
         .match-card:active { transform: scale(0.97); background: #054032; }
@@ -55,8 +59,8 @@
         .events-box { border-top: 1px dashed rgba(212,175,55,0.5); margin-top: 15px; padding-top: 15px; }
         .ev-flex { display: flex; justify-content: space-between; }
         .ev-col { flex: 1; font-size: 12px; line-height: 1.8; }
-        .ev-right { text-align: right; border-left: 1px solid rgba(212,175,55,0.2); padding-left: 10px; }
-        .ev-left { text-align: left; padding-right: 10px; }
+        .ev-right { text-align: end; border-inline-end: 1px solid rgba(212,175,55,0.2); padding-inline-end: 10px; }
+        .ev-left { text-align: start; padding-inline-start: 10px; }
         
         .goal { color: var(--goal-clr); font-weight: bold; text-shadow: 0 0 5px rgba(46, 255, 46, 0.3); }
         .assist { color: var(--assist-clr); font-size: 11px; }
@@ -79,25 +83,41 @@
 <body>
     <div class="lantern-toggle" onclick="toggleLantern()">🏮</div>
 
+    <div class="lang-switcher">
+        <button class="btn-nav" onclick="setLanguage('ar')" style="font-size: 12px; padding: 5px 12px;">العربية</button>
+        <button class="btn-nav" onclick="setLanguage('en')" style="font-size: 12px; padding: 5px 12px;">English</button>
+    </div>
+
     <header>
         <div class="logo">YALA SHASHA 365</div>
     </header>
 
     <div class="nav-strip">
-        <button class="btn-nav" onclick="changeDay(-1)">السابق</button>
+        <button id="btn-prev" class="btn-nav" onclick="changeDay(-1)">السابق</button>
         <div id="current-date" style="color: var(--gold-app); font-weight: 900; font-size: 15px;">...</div>
-        <button class="btn-nav" onclick="changeDay(1)">التالي</button>
+        <button id="btn-next" class="btn-nav" onclick="changeDay(1)">التالي</button>
     </div>
 
     <div class="container">
         <div class="section-title" id="dynamic-title">نتيجة المباراة</div>
         <div id="main-card-container"></div>
 
-        <div class="section-title">جدول الترتيب العام</div>
+        <div class="section-title" id="title-table">جدول الترتيب العام</div>
         <div class="table-wrapper">
             <table>
                 <thead>
-                    <tr><th style="width:8%">#</th><th class="col-name">الفريق</th><th>لعب</th><th style="color:var(--win-color)">فوز</th><th>تعادل</th><th style="color:var(--loss-color)">خسر</th><th>له</th><th>عليه</th><th>فارق</th><th>نقط</th></tr>
+                    <tr id="table-head-row">
+                        <th style="width:8%">#</th>
+                        <th class="col-name">الفريق</th>
+                        <th>لعب</th>
+                        <th style="color:var(--win-color)">فوز</th>
+                        <th>تعادل</th>
+                        <th style="color:var(--loss-color)">خسر</th>
+                        <th>له</th>
+                        <th>عليه</th>
+                        <th>فارق</th>
+                        <th>نقط</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <tr><td>1</td><td class="col-name">شهداء الوطن</td><td>5</td><td>3</td><td>1</td><td>1</td><td>12</td><td>4</td><td>+8</td><td>10</td></tr>
@@ -111,10 +131,10 @@
             </table>
         </div>
 
-        <div class="section-title">قائمة الهدافين (21) ⚽</div>
+        <div class="section-title" id="title-scorers">قائمة الهدافين (21) ⚽</div>
         <div class="table-wrapper">
             <table>
-                <thead><tr><th style="width:10%">#</th><th class="col-name">اللاعب</th><th>الفريق</th><th>أهداف</th></tr></thead>
+                <thead><tr id="scorers-head-row"><th style="width:10%">#</th><th class="col-name">اللاعب</th><th>الفريق</th><th>أهداف</th></tr></thead>
                 <tbody>
                     <tr><td>1</td><td class="col-name">محمد محبوب الريح</td><td>الريدز</td><td>6</td></tr>
                     <tr><td>2</td><td class="col-name">احمد عبداللطيف</td><td>شهداء الوطن</td><td>5</td></tr>
@@ -141,10 +161,10 @@
             </table>
         </div>
 
-        <div class="section-title">قائمة صناع اللعب (21) 👟</div>
+        <div class="section-title" id="title-assists">قائمة صناع اللعب (21) 👟</div>
         <div class="table-wrapper">
             <table>
-                <thead><tr><th style="width:10%">#</th><th class="col-name">اللاعب</th><th>الفريق</th><th>أسيست</th></tr></thead>
+                <thead><tr id="assists-head-row"><th style="width:10%">#</th><th class="col-name">اللاعب</th><th>الفريق</th><th>أسيست</th></tr></thead>
                 <tbody>
                     <tr><td>1</td><td class="col-name">عبدالله الريح</td><td>شهداء الوطن</td><td>4</td></tr>
                     <tr><td>2</td><td class="col-name">عمر حسن</td><td>الريدز</td><td>3</td></tr>
@@ -173,12 +193,65 @@
     </div>
 
     <footer>
-        <span class="designed-by">صمم بواسطة</span>
+        <span class="designed-by" id="footer-designed">صمم بواسطة</span>
         <span class="shiny-gold-name">Muhammad Mahboub Alryh</span>
         <span style="color:var(--gold-app); font-weight:bold; letter-spacing:3px;">LANSTER ™</span>
     </footer>
 
     <script>
+        // --- Translation Engine ---
+        let currentLang = 'ar';
+        const i18n = {
+            ar: {
+                prev: "السابق", next: "التالي",
+                result: "نتيجة المباراة", round: "مباراة الجولة",
+                rest: "يوم إستراحة", star: "نجم المباراة",
+                table: "جدول الترتيب العام", scorers: "قائمة الهدافين (21) ⚽",
+                assists: "قائمة صناع اللعب (21) 👟", footer: "صمم بواسطة",
+                tableHeaders: ["#", "الفريق", "لعب", "فوز", "تعادل", "خسر", "له", "عليه", "فارق", "نقط"],
+                scorersHeaders: ["#", "اللاعب", "الفريق", "أهداف"],
+                assistsHeaders: ["#", "اللاعب", "الفريق", "أسيست"],
+                timerStarted: "بدأت المباراة ⚽"
+            },
+            en: {
+                prev: "Previous", next: "Next",
+                result: "Match Result", round: "Upcoming Match",
+                rest: "Rest Day", star: "Man of the Match",
+                table: "League Standings", scorers: "Top Scorers (21) ⚽",
+                assists: "Top Assists (21) 👟", footer: "Designed By",
+                tableHeaders: ["#", "Team", "P", "W", "D", "L", "GS", "GA", "GD", "Pts"],
+                scorersHeaders: ["#", "Player", "Team", "Goals"],
+                assistsHeaders: ["#", "Player", "Team", "Assists"],
+                timerStarted: "Match Started ⚽"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const dict = i18n[lang];
+            
+            // Layout Direction
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+
+            // UI Elements
+            document.getElementById('btn-prev').innerText = dict.prev;
+            document.getElementById('btn-next').innerText = dict.next;
+            document.getElementById('title-table').innerText = dict.table;
+            document.getElementById('title-scorers').innerText = dict.scorers;
+            document.getElementById('title-assists').innerText = dict.assists;
+            document.getElementById('footer-designed').innerText = dict.footer;
+
+            // Table Headers
+            const tHead = document.getElementById('table-head-row');
+            tHead.innerHTML = dict.tableHeaders.map((h, i) => `<th ${i===1?'class="col-name"':''} ${i===3?'style="color:var(--win-color)"':''} ${i===5?'style="color:var(--loss-color)"':''}>${h}</th>`).join('');
+            
+            document.getElementById('scorers-head-row').innerHTML = dict.scorersHeaders.map((h, i) => `<th ${i===1?'class="col-name"':''}>${h}</th>`).join('');
+            document.getElementById('assists-head-row').innerHTML = dict.assistsHeaders.map((h, i) => `<th ${i===1?'class="col-name"':''}>${h}</th>`).join('');
+
+            updateUI();
+        }
+
         const teamPlayers = {
             "النسور": ["عبدالرحيم محمد", "اسماعيل حسين", "عبدالله مبارك", "ابراهيم اسامه", "محمد محبوب ابوعاقلة", "عثمان عمر", "محمد البشير"],
             "الملكي": [" محمد يوسف ود الدقير ", "مزمل عبدالحفيظ", "الطريفي عبدالباقي", "محمد حمزة", "عبدالوهاب بابكر", "يوسف الريح", "الريح يوسف"],
@@ -232,22 +305,41 @@
 
         function updateUI() {
             const d = new Date(startDate); d.setDate(startDate.getDate() + currentIndex);
-            document.getElementById('current-date').innerText = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+            const dict = i18n[currentLang];
+            
+            // Localized Date
+            document.getElementById('current-date').innerText = d.toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+            
             const data = allMatches[currentIndex];
             const mainCard = document.getElementById('main-card-container');
             
             if (data === "راحة") { 
-                mainCard.innerHTML = `<div class="match-card"><div class="match-content" style="flex-direction:column; justify-content:center; gap:10px;"><div style="font-size:35px;">☕</div><div style="font-size:22px; font-weight:900; color:var(--gold-app);">يوم إستراحة</div></div></div>`; 
+                mainCard.innerHTML = `<div class="match-card"><div class="match-content" style="flex-direction:column; justify-content:center; gap:10px;"><div style="font-size:35px;">☕</div><div style="font-size:22px; font-weight:900; color:var(--gold-app);">${dict.rest}</div></div></div>`; 
                 if (timerInterval) clearInterval(timerInterval); return; 
             }
 
             const isFuture = data[2] === null;
-            document.getElementById('dynamic-title').innerText = isFuture ? "مباراة الجولة" : "نتيجة المباراة";
+            document.getElementById('dynamic-title').innerText = isFuture ? dict.round : dict.result;
+            
             let timerHtml = isFuture ? `<div class="countdown-wrapper" id="timer-display">--:--:--</div>` : '';
-            let starHtml = data[3].star ? `<div class="man-of-match-box"><span class="star-pulse">⭐</span><span>نجم المباراة: ${data[3].star}</span></div>` : '';
+            let starHtml = data[3].star ? `<div class="man-of-match-box"><span class="star-pulse">⭐</span><span>${dict.star}: ${data[3].star}</span></div>` : '';
+            
             let eventsHtml = `<div class="events-box"><div class="ev-flex"><div class="ev-col ev-right">${(data[3].right || []).map(e => `<div>${e}</div>`).join('')}</div><div class="ev-col ev-left">${(data[3].left || []).map(e => `<div>${e}</div>`).join('')}</div></div>${starHtml}</div>`;
             
-            mainCard.innerHTML = `<div class="match-card" onclick="this.querySelector('.lineup-section').classList.toggle('open')"><div class="match-content"><div class="team-box">${data[0]}</div><div class="score-area"><div class="time-box">${data[2] || "21:00"}</div>${timerHtml}</div><div class="team-box">${data[1]}</div></div><div class="lineup-section"><div class="lineup-grid"><div class="lineup-list"><h4>${data[0]}</h4>${(teamPlayers[data[0]] || []).map(p => `<p>${p}</p>`).join('')}</div><div class="lineup-list"><h4>${data[1]}</h4>${(teamPlayers[data[1]] || []).map(p => `<p>${p}</p>`).join('')}</div></div>${eventsHtml}</div></div>`;
+            mainCard.innerHTML = `<div class="match-card" onclick="this.querySelector('.lineup-section').classList.toggle('open')">
+                <div class="match-content">
+                    <div class="team-box">${data[0]}</div>
+                    <div class="score-area"><div class="time-box">${data[2] || "21:00"}</div>${timerHtml}</div>
+                    <div class="team-box">${data[1]}</div>
+                </div>
+                <div class="lineup-section">
+                    <div class="lineup-grid">
+                        <div class="lineup-list"><h4>${data[0]}</h4>${(teamPlayers[data[0]] || []).map(p => `<p>${p}</p>`).join('')}</div>
+                        <div class="lineup-list"><h4>${data[1]}</h4>${(teamPlayers[data[1]] || []).map(p => `<p>${p}</p>`).join('')}</div>
+                    </div>
+                    ${eventsHtml}
+                </div>
+            </div>`;
             
             if (isFuture) startTimer(d); else if (timerInterval) clearInterval(timerInterval);
         }
@@ -259,7 +351,7 @@
             const matchTime = new Date(targetDate); matchTime.setHours(21, 0, 0); 
             function update() {
                 const diff = matchTime - new Date();
-                if (diff <= 0) { timerElem.innerText = "بدأت المباراة ⚽"; clearInterval(timerInterval); return; }
+                if (diff <= 0) { timerElem.innerText = i18n[currentLang].timerStarted; clearInterval(timerInterval); return; }
                 const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
                 const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
                 const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
@@ -271,7 +363,8 @@
         function changeDay(s) { currentIndex = Math.max(0, Math.min(allMatches.length - 1, currentIndex + s)); updateUI(); }
         function toggleLantern() { document.body.classList.toggle('lantern-active'); }
 
-        setInitialDay(); updateUI();
+        setInitialDay(); 
+        updateUI();
     </script>
 </body>
 </html>
